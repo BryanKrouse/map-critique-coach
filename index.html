@@ -1,0 +1,1987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Map Critique Coach</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --success: #16a34a;
+            --warning: #ea580c;
+            --danger: #dc2626;
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --text: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 1px 3px rgba(0,0,0,0.1);
+            --radius: 8px;
+        }
+
+        .high-contrast {
+            --primary: #0000ff;
+            --primary-dark: #0000cc;
+            --success: #008000;
+            --warning: #ff6600;
+            --danger: #ff0000;
+            --bg: #ffffff;
+            --surface: #ffffff;
+            --text: #000000;
+            --text-muted: #333333;
+            --border: #000000;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            background: var(--primary);
+            color: white;
+            padding: 8px 16px;
+            z-index: 100;
+            text-decoration: none;
+        }
+
+        .skip-link:focus {
+            top: 0;
+        }
+
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 1.5rem;
+            margin-bottom: 0.25rem;
+        }
+
+        header p {
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+
+        .header-controls {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .header-btn {
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 0.4rem 0.8rem;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .header-btn:hover, .header-btn:focus {
+            background: rgba(255,255,255,0.3);
+            outline: 2px solid white;
+        }
+
+        main {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 900px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.25rem;
+            box-shadow: var(--shadow);
+        }
+
+        .card h2 {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card h3 {
+            font-size: 1rem;
+            margin: 1rem 0 0.5rem;
+            color: var(--text);
+        }
+
+        label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+            font-size: 0.9rem;
+        }
+
+        input[type="text"],
+        input[type="url"],
+        input[type="password"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 0.6rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 0.95rem;
+            font-family: inherit;
+            background: var(--surface);
+            color: var(--text);
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            outline: 2px solid var(--primary);
+            outline-offset: 1px;
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .form-row {
+            margin-bottom: 0.75rem;
+        }
+
+        .form-row-inline {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .form-row-inline > * {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+
+        button:hover, button:focus {
+            background: var(--primary-dark);
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: var(--text-muted);
+        }
+
+        .btn-secondary:hover, .btn-secondary:focus {
+            background: var(--text);
+        }
+
+        .btn-success {
+            background: var(--success);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-top: 0.5rem;
+        }
+
+        .map-preview {
+            width: 100%;
+            max-height: 350px;
+            object-fit: contain;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            background: #f1f5f9;
+            display: none;
+        }
+
+        .map-preview.visible {
+            display: block;
+        }
+
+        .map-placeholder {
+            width: 100%;
+            height: 200px;
+            border: 2px dashed var(--border);
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            text-align: center;
+            padding: 1rem;
+        }
+
+        .map-placeholder.hidden {
+            display: none;
+        }
+
+        .error-msg {
+            background: #fef2f2;
+            border: 1px solid var(--danger);
+            color: var(--danger);
+            padding: 0.75rem;
+            border-radius: var(--radius);
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .success-msg {
+            background: #f0fdf4;
+            border: 1px solid var(--success);
+            color: var(--success);
+            padding: 0.75rem;
+            border-radius: var(--radius);
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Rubric display */
+        .rubric-list {
+            list-style: none;
+            font-size: 0.85rem;
+        }
+
+        .rubric-list li {
+            padding: 0.4rem 0;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .rubric-list li:last-child {
+            border-bottom: none;
+        }
+
+        .rubric-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .rubric-indicator.addressed {
+            background: var(--success);
+        }
+
+        .rubric-indicator.missed {
+            background: var(--danger);
+        }
+
+        .rubric-indicator.partial {
+            background: var(--warning);
+        }
+
+        .rubric-indicator.na {
+            background: var(--text-muted);
+        }
+
+        /* Score display */
+        .score-display {
+            text-align: center;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            border-radius: var(--radius);
+            margin-bottom: 1rem;
+        }
+
+        .score-number {
+            font-size: 3rem;
+            font-weight: 700;
+        }
+
+        .score-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        /* Feedback sections */
+        .feedback-section {
+            margin-bottom: 1rem;
+            padding: 1rem;
+            background: var(--bg);
+            border-radius: var(--radius);
+        }
+
+        .feedback-section h4 {
+            font-size: 0.95rem;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+
+        .feedback-section ul {
+            margin-left: 1.25rem;
+            font-size: 0.9rem;
+        }
+
+        .feedback-section li {
+            margin-bottom: 0.35rem;
+        }
+
+        /* Attempt history */
+        .attempt-item {
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            margin-bottom: 0.5rem;
+            background: var(--bg);
+            cursor: pointer;
+        }
+
+        .attempt-item:hover, .attempt-item:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+
+        .attempt-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .attempt-score {
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .attempt-preview {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Teacher mode */
+        .teacher-panel {
+            background: #fef3c7;
+            border: 2px solid #f59e0b;
+            padding: 1rem;
+            border-radius: var(--radius);
+            margin-top: 1rem;
+        }
+
+        .teacher-panel h3 {
+            color: #92400e;
+            margin-bottom: 0.75rem;
+        }
+
+        .slider-row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+            font-size: 0.85rem;
+        }
+
+        .slider-row label {
+            flex: 1;
+            min-width: 150px;
+            margin-bottom: 0;
+        }
+
+        .slider-row input[type="range"] {
+            flex: 1;
+            max-width: 150px;
+        }
+
+        .slider-row .weight-value {
+            width: 30px;
+            text-align: right;
+        }
+
+        .answer-key {
+            background: white;
+            padding: 1rem;
+            border-radius: var(--radius);
+            margin-top: 1rem;
+            font-size: 0.85rem;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .answer-key h4 {
+            margin-bottom: 0.5rem;
+        }
+
+        .answer-key ul {
+            margin-left: 1.25rem;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 1rem;
+        }
+
+        .tab {
+            padding: 0.6rem 1rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+        }
+
+        .tab:hover {
+            color: var(--text);
+        }
+
+        .tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+            font-weight: 500;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Radio/checkbox groups */
+        .radio-group, .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-top: 0.25rem;
+        }
+
+        .radio-group label, .checkbox-group label {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-weight: normal;
+            cursor: pointer;
+        }
+
+        /* File input styling */
+        input[type="file"] {
+            font-size: 0.9rem;
+        }
+
+        /* Collapsible sections */
+        .collapsible-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            padding: 0.5rem 0;
+        }
+
+        .collapsible-header:hover {
+            color: var(--primary);
+        }
+
+        .collapsible-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .collapsible-content.open {
+            max-height: 2000px;
+        }
+
+        .expand-icon {
+            transition: transform 0.3s;
+        }
+
+        .expand-icon.open {
+            transform: rotate(180deg);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal {
+            background: var(--surface);
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .modal h3 {
+            margin-bottom: 1rem;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: flex-end;
+            margin-top: 1rem;
+        }
+
+        /* Progress bar for score breakdown */
+        .score-bar {
+            height: 8px;
+            background: var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 0.25rem;
+        }
+
+        .score-bar-fill {
+            height: 100%;
+            background: var(--primary);
+            transition: width 0.3s ease;
+        }
+
+        .category-score {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .category-score .cat-name {
+            flex: 1;
+        }
+
+        .category-score .cat-score {
+            font-weight: 600;
+            min-width: 50px;
+            text-align: right;
+        }
+
+        /* Print styles */
+        @media print {
+            header, .header-controls, button, .tabs {
+                display: none;
+            }
+            .card {
+                break-inside: avoid;
+            }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 1.25rem;
+            }
+            .card {
+                padding: 1rem;
+            }
+            .form-row-inline {
+                flex-direction: column;
+            }
+            .form-row-inline > * {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <header>
+        <h1>Map Critique Coach</h1>
+        <p>Develop your cartographic critique skills through guided practice</p>
+        <div class="header-controls">
+            <button type="button" class="header-btn" id="toggleContrast" aria-pressed="false">
+                High Contrast
+            </button>
+            <button type="button" class="header-btn" id="teacherModeBtn">
+                Teacher Mode
+            </button>
+            <button type="button" class="header-btn" id="showRubricBtn">
+                View Rubric
+            </button>
+        </div>
+    </header>
+
+    <main id="main-content">
+        <div class="grid">
+            <!-- Left Column: Map Input & Properties -->
+            <div class="left-column">
+                <div class="card">
+                    <h2>
+                        <span aria-hidden="true">&#128506;</span>
+                        Step 1: Load a Map
+                    </h2>
+
+                    <div class="tabs" role="tablist">
+                        <button type="button" class="tab active" role="tab" aria-selected="true" data-tab="upload" id="tab-upload">
+                            Upload
+                        </button>
+                        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="url" id="tab-url">
+                            From URL
+                        </button>
+                        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="random" id="tab-random">
+                            Sample Maps
+                        </button>
+                    </div>
+
+                    <div class="tab-content active" id="content-upload" role="tabpanel" aria-labelledby="tab-upload">
+                        <div class="form-row">
+                            <label for="fileInput">Upload map image (PNG, JPG, JPEG)</label>
+                            <input type="file" id="fileInput" accept=".png,.jpg,.jpeg" aria-describedby="fileHelp">
+                            <small id="fileHelp" style="color: var(--text-muted); font-size: 0.8rem;">Max recommended size: 5MB</small>
+                        </div>
+                    </div>
+
+                    <div class="tab-content" id="content-url" role="tabpanel" aria-labelledby="tab-url">
+                        <div class="form-row">
+                            <label for="urlInput">Image URL</label>
+                            <input type="url" id="urlInput" placeholder="https://example.com/map.png">
+                        </div>
+                        <button type="button" id="loadUrlBtn">Load from URL</button>
+                    </div>
+
+                    <div class="tab-content" id="content-random" role="tabpanel" aria-labelledby="tab-random">
+                        <p style="margin-bottom: 0.75rem; font-size: 0.9rem;">Load a sample map to practice your critique skills.</p>
+                        <button type="button" id="randomMapBtn">Load Random Map</button>
+                        <div id="sampleMapsList" style="margin-top: 1rem;">
+                            <label>Or choose a specific sample:</label>
+                            <select id="sampleSelect" style="margin-top: 0.25rem;">
+                                <option value="">-- Select a sample map --</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="mapError" class="error-msg hidden"></div>
+                    <div id="mapSuccess" class="success-msg hidden"></div>
+
+                    <div class="map-placeholder" id="mapPlaceholder">
+                        <span>No map loaded yet.<br>Upload a file, enter a URL, or load a sample map.</span>
+                    </div>
+                    <img id="mapPreview" class="map-preview" alt="Loaded map preview">
+                </div>
+
+                <div class="card" style="margin-top: 1rem;">
+                    <h2>
+                        <span aria-hidden="true">&#128221;</span>
+                        Step 2: Map Properties
+                    </h2>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
+                        Since I cannot see the map image, please describe its properties below. This helps generate accurate feedback.
+                    </p>
+
+                    <div class="form-row">
+                        <label for="mapType">Map Type</label>
+                        <select id="mapType">
+                            <option value="reference">Reference Map</option>
+                            <option value="thematic">Thematic Map</option>
+                            <option value="choropleth">Choropleth Map</option>
+                            <option value="proportional">Proportional Symbols</option>
+                            <option value="dot">Dot Density</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-row">
+                        <label>Title Present?</label>
+                        <div class="radio-group">
+                            <label><input type="radio" name="titlePresent" value="yes"> Yes</label>
+                            <label><input type="radio" name="titlePresent" value="no"> No</label>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <label for="titleText">Title Text (if present)</label>
+                        <input type="text" id="titleText" placeholder="Enter the map's title">
+                    </div>
+
+                    <div class="form-row">
+                        <label>Legend Present?</label>
+                        <div class="radio-group">
+                            <label><input type="radio" name="legendPresent" value="yes"> Yes</label>
+                            <label><input type="radio" name="legendPresent" value="no"> No</label>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <label for="scalePresent">Scale Indicator</label>
+                        <select id="scalePresent">
+                            <option value="bar">Bar Scale</option>
+                            <option value="ratio">Ratio Scale</option>
+                            <option value="none">None</option>
+                        </select>
+                    </div>
+
+                    <div class="form-row">
+                        <label>North Arrow Present?</label>
+                        <div class="radio-group">
+                            <label><input type="radio" name="northArrow" value="yes"> Yes</label>
+                            <label><input type="radio" name="northArrow" value="no"> No</label>
+                            <label><input type="radio" name="northArrow" value="notsure"> Not Sure</label>
+                        </div>
+                    </div>
+
+                    <div class="form-row" id="classificationRow">
+                        <label for="classification">Data Classification Method (if choropleth)</label>
+                        <select id="classification">
+                            <option value="na">Not Applicable</option>
+                            <option value="quantiles">Quantiles</option>
+                            <option value="equal">Equal Interval</option>
+                            <option value="natural">Natural Breaks (Jenks)</option>
+                            <option value="notsure">Not Sure</option>
+                        </select>
+                    </div>
+
+                    <div class="form-row">
+                        <label for="colorScheme">Color Scheme</label>
+                        <select id="colorScheme">
+                            <option value="sequential">Sequential</option>
+                            <option value="diverging">Diverging</option>
+                            <option value="categorical">Categorical/Qualitative</option>
+                            <option value="notsure">Not Sure</option>
+                        </select>
+                    </div>
+
+                    <div class="form-row">
+                        <label>Colors Distinguishable for Colorblind Users?</label>
+                        <div class="radio-group">
+                            <label><input type="radio" name="colorblind" value="yes"> Yes</label>
+                            <label><input type="radio" name="colorblind" value="no"> No</label>
+                            <label><input type="radio" name="colorblind" value="notsure"> Not Sure</label>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <label>Labels Clear?</label>
+                        <div class="radio-group">
+                            <label><input type="radio" name="labelsClear" value="clear"> Clear</label>
+                            <label><input type="radio" name="labelsClear" value="unclear"> Unclear</label>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <label for="labelNotes">Label Notes (optional)</label>
+                        <input type="text" id="labelNotes" placeholder="Any notes about labels or typography">
+                    </div>
+
+                    <div class="form-row">
+                        <label>Sources and Date Present?</label>
+                        <div class="radio-group">
+                            <label><input type="radio" name="sourcesPresent" value="yes"> Yes</label>
+                            <label><input type="radio" name="sourcesPresent" value="no"> No</label>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <label>Projection Known/Stated?</label>
+                        <div class="radio-group">
+                            <label><input type="radio" name="projectionKnown" value="yes"> Yes</label>
+                            <label><input type="radio" name="projectionKnown" value="no"> No</label>
+                            <label><input type="radio" name="projectionKnown" value="notsure"> Not Sure</label>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <label for="biggestIssue">Biggest Issue (pick one)</label>
+                        <select id="biggestIssue">
+                            <option value="">-- Select --</option>
+                            <option value="clutter">Clutter</option>
+                            <option value="symbols">Unclear Symbols</option>
+                            <option value="colors">Confusing Colors</option>
+                            <option value="title">Weak Title/Purpose</option>
+                            <option value="context">Missing Context</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Critique & Feedback -->
+            <div class="right-column">
+                <div class="card">
+                    <h2>
+                        <span aria-hidden="true">&#9997;</span>
+                        Step 3: Write Your Critique
+                    </h2>
+
+                    <div class="form-row-inline">
+                        <div class="form-row">
+                            <label for="mapPurpose">Map Purpose (optional)</label>
+                            <select id="mapPurpose">
+                                <option value="">-- Select --</option>
+                                <option value="navigation">Navigation</option>
+                                <option value="thematic">Thematic/Analytical</option>
+                                <option value="persuasive">Persuasive</option>
+                                <option value="reference">Reference</option>
+                            </select>
+                        </div>
+                        <div class="form-row">
+                            <label for="audience">Intended Audience (optional)</label>
+                            <select id="audience">
+                                <option value="">-- Select --</option>
+                                <option value="general">General Public</option>
+                                <option value="specialists">Specialists/Experts</option>
+                                <option value="policymakers">Policymakers</option>
+                                <option value="students">Students</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <label for="critiqueText">Your Critique</label>
+                        <textarea id="critiqueText" rows="8" placeholder="Write your critique here. Consider: Does the map effectively communicate its message? Are the design choices appropriate? What works well and what could be improved?"></textarea>
+                    </div>
+
+                    <div class="btn-group">
+                        <button type="button" id="submitCritique" class="btn-success">Submit Critique</button>
+                        <button type="button" id="clearCritique" class="btn-secondary">Clear</button>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-top: 1rem;" id="feedbackCard">
+                    <h2>
+                        <span aria-hidden="true">&#128172;</span>
+                        Feedback
+                    </h2>
+
+                    <div id="noFeedback" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                        Submit a critique to receive feedback.
+                    </div>
+
+                    <div id="feedbackContent" class="hidden">
+                        <div class="score-display" id="scoreDisplay">
+                            <div class="score-number" id="scoreNumber">--</div>
+                            <div class="score-label">Critique Correctness Score</div>
+                        </div>
+
+                        <div id="scoreExplanation" class="feedback-section">
+                            <h4>Score Explanation</h4>
+                            <p id="scoreExplanationText"></p>
+                        </div>
+
+                        <div class="feedback-section">
+                            <h4>Rubric Assessment</h4>
+                            <ul class="rubric-list" id="rubricAssessment"></ul>
+                        </div>
+
+                        <div id="strengthsSection" class="feedback-section">
+                            <h4>Strengths of Your Critique</h4>
+                            <ul id="strengthsList"></ul>
+                        </div>
+
+                        <div id="missedSection" class="feedback-section">
+                            <h4>Areas You Missed</h4>
+                            <ul id="missedList"></ul>
+                        </div>
+
+                        <div id="suggestionsSection" class="feedback-section">
+                            <h4>Suggestions to Improve the Map</h4>
+                            <ul id="suggestionsList"></ul>
+                        </div>
+
+                        <div class="feedback-section">
+                            <h4>Category Scores</h4>
+                            <div id="categoryScores"></div>
+                        </div>
+
+                        <div class="btn-group" style="margin-top: 1rem;">
+                            <button type="button" id="reviseCritique">Revise Critique</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-top: 1rem;" id="historyCard">
+                    <h2>
+                        <span aria-hidden="true">&#128214;</span>
+                        Attempt History
+                    </h2>
+                    <div id="attemptHistory">
+                        <p style="color: var(--text-muted); font-size: 0.9rem;">No attempts yet.</p>
+                    </div>
+                </div>
+
+                <!-- Teacher Panel (hidden by default) -->
+                <div class="teacher-panel hidden" id="teacherPanel">
+                    <h3>Teacher Mode Controls</h3>
+
+                    <div id="weightSliders">
+                        <!-- Sliders will be populated by JS -->
+                    </div>
+
+                    <div class="btn-group" style="margin-top: 1rem;">
+                        <button type="button" id="resetWeights">Reset Weights</button>
+                        <button type="button" id="exportAttempts">Export as JSON</button>
+                    </div>
+
+                    <div class="answer-key" id="answerKey">
+                        <h4>Answer Key Template</h4>
+                        <p style="margin-bottom: 0.5rem;">A strong critique should address:</p>
+                        <ul id="answerKeyList"></ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Teacher Mode PIN Modal -->
+    <div class="modal-overlay hidden" id="pinModal">
+        <div class="modal" role="dialog" aria-labelledby="pinModalTitle" aria-modal="true">
+            <h3 id="pinModalTitle">Enter Teacher PIN</h3>
+            <div class="form-row">
+                <label for="pinInput">PIN Code</label>
+                <input type="password" id="pinInput" maxlength="4" placeholder="Enter 4-digit PIN">
+            </div>
+            <div id="pinError" class="error-msg hidden">Incorrect PIN. Please try again.</div>
+            <div class="modal-actions">
+                <button type="button" id="cancelPin" class="btn-secondary">Cancel</button>
+                <button type="button" id="submitPin">Submit</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rubric Modal -->
+    <div class="modal-overlay hidden" id="rubricModal">
+        <div class="modal" role="dialog" aria-labelledby="rubricModalTitle" aria-modal="true" style="max-width: 600px;">
+            <h3 id="rubricModalTitle">Map Critique Rubric</h3>
+            <div style="max-height: 60vh; overflow-y: auto;">
+                <ul id="fullRubricList" style="margin-left: 1rem; font-size: 0.9rem;">
+                </ul>
+            </div>
+            <div class="modal-actions">
+                <button type="button" id="closeRubric">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    (function() {
+        'use strict';
+
+        // =====================
+        // CONFIGURATION
+        // =====================
+
+        const TEACHER_PIN = '1234';
+        const MAX_ATTEMPTS = 3;
+
+        // Rubric categories with default weights
+        const RUBRIC_CATEGORIES = {
+            title: { name: 'Title and Purpose Clarity', weight: 10, keywords: ['title', 'purpose', 'heading', 'name', 'topic', 'subject', 'theme', 'main idea', 'what the map shows', 'communicates', 'message'] },
+            legend: { name: 'Legend and Symbol Clarity', weight: 12, keywords: ['legend', 'key', 'symbol', 'icon', 'symbology', 'representation', 'meaning', 'decode', 'interpret'] },
+            scale: { name: 'Scale and Distance Communication', weight: 10, keywords: ['scale', 'distance', 'measurement', 'bar scale', 'ratio', 'proportion', 'size', 'extent', 'zoom', 'detail level'] },
+            projection: { name: 'Projection/Distortion Considerations', weight: 8, keywords: ['projection', 'distortion', 'mercator', 'equal area', 'conformal', 'shape', 'area distortion', 'cylindrical', 'conic', 'azimuthal'] },
+            classification: { name: 'Data Classification/Choropleth Choices', weight: 10, keywords: ['classification', 'class', 'break', 'quantile', 'equal interval', 'natural breaks', 'jenks', 'category', 'range', 'bin', 'grouping', 'data distribution'] },
+            color: { name: 'Color Choices and Accessibility', weight: 12, keywords: ['color', 'colour', 'hue', 'saturation', 'contrast', 'colorblind', 'accessible', 'palette', 'sequential', 'diverging', 'categorical', 'visibility', 'distinguishable'] },
+            labeling: { name: 'Labeling and Typography', weight: 10, keywords: ['label', 'text', 'font', 'typography', 'readable', 'legible', 'size', 'placement', 'overlap', 'annotation', 'name placement'] },
+            metadata: { name: 'Source, Date, and Metadata', weight: 8, keywords: ['source', 'date', 'metadata', 'attribution', 'credit', 'data source', 'when', 'author', 'origin', 'citation', 'reference'] },
+            hierarchy: { name: 'Visual Hierarchy and Clutter', weight: 10, keywords: ['hierarchy', 'clutter', 'busy', 'clean', 'organized', 'emphasis', 'focal point', 'layering', 'figure-ground', 'balance', 'whitespace', 'negative space', 'crowded', 'overwhelming'] },
+            context: { name: 'Context (Inset, Basemap, Orientation)', weight: 10, keywords: ['inset', 'locator', 'basemap', 'context', 'orientation', 'north', 'direction', 'geographic context', 'surrounding area', 'overview', 'reference frame'] }
+        };
+
+        // Online map URLs (chosen for stability)
+        const ONLINE_MAPS = [
+            { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/United_States_Map.svg/1200px-United_States_Map.svg.png', name: 'US States Reference Map' },
+            { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d1/Sforza_world_map.jpg/1200px-Sforza_world_map.jpg', name: 'Historical World Map' },
+            { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/World_map_-_low_resolution.svg/1200px-World_map_-_low_resolution.svg.png', name: 'Simple World Map' },
+            { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/EU_and_EFTA.svg/800px-EU_and_EFTA.svg.png', name: 'EU and EFTA Map' },
+            { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7b/Australia_map%2C_bight_region.png/800px-Australia_map%2C_bight_region.png', name: 'Australia Regional Map' },
+            { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Köppen-Geiger_Climate_Classification_Map.png/1200px-Köppen-Geiger_Climate_Classification_Map.png', name: 'Climate Classification Map' },
+            { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8f/Africa_map_regions.svg/800px-Africa_map_regions.svg.png', name: 'Africa Regions Map' },
+            { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/08/Whole_world_-_land_and_oceans_12000.jpg/1200px-Whole_world_-_land_and_oceans_12000.jpg', name: 'Physical World Map' }
+        ];
+
+        // Built-in SVG maps as data URLs (always work offline)
+        const BUILTIN_MAPS = [
+            {
+                name: 'Sample Choropleth - Population Density',
+                url: `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+                    <rect fill="#f0f0f0" width="400" height="300"/>
+                    <text x="200" y="25" text-anchor="middle" font-family="Arial" font-size="14" font-weight="bold">Population Density by Region</text>
+                    <rect x="20" y="40" width="80" height="60" fill="#fee5d9" stroke="#666"/>
+                    <rect x="100" y="40" width="80" height="60" fill="#fcae91" stroke="#666"/>
+                    <rect x="180" y="40" width="80" height="60" fill="#fb6a4a" stroke="#666"/>
+                    <rect x="260" y="40" width="80" height="60" fill="#de2d26" stroke="#666"/>
+                    <rect x="20" y="100" width="80" height="60" fill="#fcae91" stroke="#666"/>
+                    <rect x="100" y="100" width="80" height="60" fill="#de2d26" stroke="#666"/>
+                    <rect x="180" y="100" width="80" height="60" fill="#a50f15" stroke="#666"/>
+                    <rect x="260" y="100" width="80" height="60" fill="#fb6a4a" stroke="#666"/>
+                    <rect x="20" y="160" width="80" height="60" fill="#fee5d9" stroke="#666"/>
+                    <rect x="100" y="160" width="80" height="60" fill="#fee5d9" stroke="#666"/>
+                    <rect x="180" y="160" width="80" height="60" fill="#fcae91" stroke="#666"/>
+                    <rect x="260" y="160" width="80" height="60" fill="#fb6a4a" stroke="#666"/>
+                    <text x="60" y="75" text-anchor="middle" font-family="Arial" font-size="10">NW</text>
+                    <text x="140" y="75" text-anchor="middle" font-family="Arial" font-size="10">N</text>
+                    <text x="220" y="75" text-anchor="middle" font-family="Arial" font-size="10">NE</text>
+                    <text x="300" y="75" text-anchor="middle" font-family="Arial" font-size="10">E</text>
+                    <rect x="30" y="240" width="20" height="12" fill="#fee5d9" stroke="#333"/>
+                    <text x="55" y="250" font-family="Arial" font-size="9">Low</text>
+                    <rect x="90" y="240" width="20" height="12" fill="#fcae91" stroke="#333"/>
+                    <rect x="120" y="240" width="20" height="12" fill="#fb6a4a" stroke="#333"/>
+                    <rect x="150" y="240" width="20" height="12" fill="#de2d26" stroke="#333"/>
+                    <rect x="180" y="240" width="20" height="12" fill="#a50f15" stroke="#333"/>
+                    <text x="205" y="250" font-family="Arial" font-size="9">High</text>
+                    <text x="350" y="285" font-family="Arial" font-size="8" fill="#666">Source: Sample Data</text>
+                </svg>`)}`
+            },
+            {
+                name: 'Sample Reference Map - City Layout',
+                url: `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+                    <rect fill="#e8f4e8" width="400" height="300"/>
+                    <text x="200" y="22" text-anchor="middle" font-family="Arial" font-size="13" font-weight="bold">Downtown Metro Area</text>
+                    <path d="M0 150 L400 150" stroke="#444" stroke-width="4"/>
+                    <path d="M200 0 L200 300" stroke="#444" stroke-width="4"/>
+                    <path d="M50 80 L350 80" stroke="#888" stroke-width="2"/>
+                    <path d="M50 220 L350 220" stroke="#888" stroke-width="2"/>
+                    <path d="M80 50 L80 250" stroke="#888" stroke-width="2"/>
+                    <path d="M320 50 L320 250" stroke="#888" stroke-width="2"/>
+                    <rect x="170" y="120" width="60" height="60" fill="#ddd" stroke="#333"/>
+                    <text x="200" y="155" text-anchor="middle" font-family="Arial" font-size="9">City Hall</text>
+                    <circle cx="100" cy="100" r="15" fill="#4a9" stroke="#333"/>
+                    <text x="100" y="130" text-anchor="middle" font-family="Arial" font-size="8">Park</text>
+                    <rect x="280" y="90" width="40" height="30" fill="#aaf" stroke="#333"/>
+                    <text x="300" y="110" text-anchor="middle" font-family="Arial" font-size="7">Library</text>
+                    <polygon points="60,200 80,180 100,200" fill="#f96" stroke="#333"/>
+                    <text x="80" y="215" text-anchor="middle" font-family="Arial" font-size="7">School</text>
+                    <text x="200" y="165" text-anchor="middle" font-family="Arial" font-size="6">Main St</text>
+                    <text x="205" y="142" text-anchor="middle" font-family="Arial" font-size="6" transform="rotate(-90 205 142)">1st Ave</text>
+                    <polygon points="370,20 380,40 360,40" fill="#333"/>
+                    <text x="370" y="52" text-anchor="middle" font-family="Arial" font-size="8">N</text>
+                    <rect x="20" y="260" width="50" height="5" fill="#333"/>
+                    <text x="45" y="280" text-anchor="middle" font-family="Arial" font-size="8">0.5 mi</text>
+                </svg>`)}`
+            },
+            {
+                name: 'Sample Thematic Map - Election Results',
+                url: `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+                    <rect fill="#f5f5f5" width="400" height="300"/>
+                    <text x="200" y="22" text-anchor="middle" font-family="Arial" font-size="12" font-weight="bold">County Election Results 2024</text>
+                    <path d="M50 50 L150 50 L150 120 L100 150 L50 120 Z" fill="#2166ac" stroke="#333"/>
+                    <path d="M150 50 L250 50 L250 100 L200 130 L150 100 Z" fill="#b2182b" stroke="#333"/>
+                    <path d="M250 50 L350 50 L350 130 L300 150 L250 110 Z" fill="#b2182b" stroke="#333"/>
+                    <path d="M50 120 L100 150 L120 200 L80 220 L40 180 Z" fill="#2166ac" stroke="#333"/>
+                    <path d="M100 150 L200 130 L220 190 L150 210 L120 200 Z" fill="#f4a582" stroke="#333"/>
+                    <path d="M200 130 L300 150 L290 200 L220 190 Z" fill="#92c5de" stroke="#333"/>
+                    <path d="M300 150 L350 130 L360 200 L320 220 L290 200 Z" fill="#b2182b" stroke="#333"/>
+                    <path d="M80 220 L150 210 L180 250 L100 260 Z" fill="#2166ac" stroke="#333"/>
+                    <path d="M150 210 L220 190 L250 250 L180 250 Z" fill="#f4a582" stroke="#333"/>
+                    <path d="M220 190 L290 200 L300 250 L250 250 Z" fill="#92c5de" stroke="#333"/>
+                    <rect x="30" y="270" width="15" height="12" fill="#2166ac" stroke="#333"/>
+                    <text x="50" y="280" font-family="Arial" font-size="8">Party A (Strong)</text>
+                    <rect x="120" y="270" width="15" height="12" fill="#92c5de" stroke="#333"/>
+                    <text x="140" y="280" font-family="Arial" font-size="8">Party A (Lean)</text>
+                    <rect x="210" y="270" width="15" height="12" fill="#f4a582" stroke="#333"/>
+                    <text x="230" y="280" font-family="Arial" font-size="8">Party B (Lean)</text>
+                    <rect x="300" y="270" width="15" height="12" fill="#b2182b" stroke="#333"/>
+                    <text x="320" y="280" font-family="Arial" font-size="8">Party B (Strong)</text>
+                </svg>`)}`
+            }
+        ];
+
+        // =====================
+        // STATE
+        // =====================
+
+        let state = {
+            currentMap: null,
+            mapSource: null, // 'upload', 'url', 'sample', 'builtin'
+            attempts: [],
+            teacherMode: false,
+            weights: {},
+            highContrast: false
+        };
+
+        // Initialize weights from rubric
+        Object.keys(RUBRIC_CATEGORIES).forEach(key => {
+            state.weights[key] = RUBRIC_CATEGORIES[key].weight;
+        });
+
+        // =====================
+        // DOM ELEMENTS
+        // =====================
+
+        const elements = {
+            // Tabs
+            tabs: document.querySelectorAll('.tab'),
+            tabContents: document.querySelectorAll('.tab-content'),
+
+            // Map loading
+            fileInput: document.getElementById('fileInput'),
+            urlInput: document.getElementById('urlInput'),
+            loadUrlBtn: document.getElementById('loadUrlBtn'),
+            randomMapBtn: document.getElementById('randomMapBtn'),
+            sampleSelect: document.getElementById('sampleSelect'),
+            mapPreview: document.getElementById('mapPreview'),
+            mapPlaceholder: document.getElementById('mapPlaceholder'),
+            mapError: document.getElementById('mapError'),
+            mapSuccess: document.getElementById('mapSuccess'),
+
+            // Map properties
+            mapType: document.getElementById('mapType'),
+            titleText: document.getElementById('titleText'),
+            scalePresent: document.getElementById('scalePresent'),
+            classification: document.getElementById('classification'),
+            classificationRow: document.getElementById('classificationRow'),
+            colorScheme: document.getElementById('colorScheme'),
+            labelNotes: document.getElementById('labelNotes'),
+            biggestIssue: document.getElementById('biggestIssue'),
+
+            // Critique
+            mapPurpose: document.getElementById('mapPurpose'),
+            audience: document.getElementById('audience'),
+            critiqueText: document.getElementById('critiqueText'),
+            submitCritique: document.getElementById('submitCritique'),
+            clearCritique: document.getElementById('clearCritique'),
+
+            // Feedback
+            feedbackCard: document.getElementById('feedbackCard'),
+            noFeedback: document.getElementById('noFeedback'),
+            feedbackContent: document.getElementById('feedbackContent'),
+            scoreDisplay: document.getElementById('scoreDisplay'),
+            scoreNumber: document.getElementById('scoreNumber'),
+            scoreExplanationText: document.getElementById('scoreExplanationText'),
+            rubricAssessment: document.getElementById('rubricAssessment'),
+            strengthsList: document.getElementById('strengthsList'),
+            missedList: document.getElementById('missedList'),
+            suggestionsList: document.getElementById('suggestionsList'),
+            categoryScores: document.getElementById('categoryScores'),
+            reviseCritique: document.getElementById('reviseCritique'),
+
+            // History
+            attemptHistory: document.getElementById('attemptHistory'),
+
+            // Teacher mode
+            teacherModeBtn: document.getElementById('teacherModeBtn'),
+            teacherPanel: document.getElementById('teacherPanel'),
+            weightSliders: document.getElementById('weightSliders'),
+            resetWeights: document.getElementById('resetWeights'),
+            exportAttempts: document.getElementById('exportAttempts'),
+            answerKeyList: document.getElementById('answerKeyList'),
+
+            // Modals
+            pinModal: document.getElementById('pinModal'),
+            pinInput: document.getElementById('pinInput'),
+            pinError: document.getElementById('pinError'),
+            cancelPin: document.getElementById('cancelPin'),
+            submitPin: document.getElementById('submitPin'),
+            rubricModal: document.getElementById('rubricModal'),
+            showRubricBtn: document.getElementById('showRubricBtn'),
+            closeRubric: document.getElementById('closeRubric'),
+            fullRubricList: document.getElementById('fullRubricList'),
+
+            // Accessibility
+            toggleContrast: document.getElementById('toggleContrast')
+        };
+
+        // =====================
+        // INITIALIZATION
+        // =====================
+
+        function init() {
+            populateSampleSelect();
+            populateRubricModal();
+            populateWeightSliders();
+            populateAnswerKey();
+            setupEventListeners();
+            updateClassificationVisibility();
+        }
+
+        function populateSampleSelect() {
+            const allMaps = [...ONLINE_MAPS, ...BUILTIN_MAPS];
+            allMaps.forEach((map, index) => {
+                const option = document.createElement('option');
+                option.value = index;
+                option.textContent = map.name;
+                elements.sampleSelect.appendChild(option);
+            });
+        }
+
+        function populateRubricModal() {
+            elements.fullRubricList.innerHTML = '';
+            Object.keys(RUBRIC_CATEGORIES).forEach(key => {
+                const li = document.createElement('li');
+                li.style.marginBottom = '0.75rem';
+                li.innerHTML = `<strong>${RUBRIC_CATEGORIES[key].name}</strong><br>
+                    <span style="font-size: 0.85rem; color: var(--text-muted);">
+                        Key terms: ${RUBRIC_CATEGORIES[key].keywords.slice(0, 5).join(', ')}...
+                    </span>`;
+                elements.fullRubricList.appendChild(li);
+            });
+        }
+
+        function populateWeightSliders() {
+            elements.weightSliders.innerHTML = '';
+            Object.keys(RUBRIC_CATEGORIES).forEach(key => {
+                const div = document.createElement('div');
+                div.className = 'slider-row';
+                div.innerHTML = `
+                    <label for="weight-${key}">${RUBRIC_CATEGORIES[key].name}</label>
+                    <input type="range" id="weight-${key}" min="0" max="20" value="${state.weights[key]}" aria-label="Weight for ${RUBRIC_CATEGORIES[key].name}">
+                    <span class="weight-value" id="weight-val-${key}">${state.weights[key]}</span>
+                `;
+                elements.weightSliders.appendChild(div);
+
+                document.getElementById(`weight-${key}`).addEventListener('input', (e) => {
+                    state.weights[key] = parseInt(e.target.value);
+                    document.getElementById(`weight-val-${key}`).textContent = e.target.value;
+                });
+            });
+        }
+
+        function populateAnswerKey() {
+            elements.answerKeyList.innerHTML = '';
+            const keyPoints = [
+                'Evaluate whether the title clearly communicates the map\'s purpose and subject matter',
+                'Assess legend clarity - are symbols explained and easy to understand?',
+                'Check for appropriate scale indicator (bar scale or ratio)',
+                'Consider projection appropriateness for the mapped area and purpose',
+                'For choropleth maps: evaluate classification method and number of classes',
+                'Analyze color scheme - is it appropriate (sequential, diverging, categorical)?',
+                'Check for colorblind accessibility',
+                'Evaluate label placement, font choices, and readability',
+                'Note presence/absence of data source and date',
+                'Assess visual hierarchy - is there a clear focal point?',
+                'Check for appropriate context (inset map, north arrow if needed)',
+                'Identify any clutter or unnecessary visual elements'
+            ];
+
+            keyPoints.forEach(point => {
+                const li = document.createElement('li');
+                li.textContent = point;
+                li.style.marginBottom = '0.35rem';
+                elements.answerKeyList.appendChild(li);
+            });
+        }
+
+        // =====================
+        // EVENT LISTENERS
+        // =====================
+
+        function setupEventListeners() {
+            // Tab switching
+            elements.tabs.forEach(tab => {
+                tab.addEventListener('click', () => switchTab(tab.dataset.tab));
+            });
+
+            // Map loading
+            elements.fileInput.addEventListener('change', handleFileUpload);
+            elements.loadUrlBtn.addEventListener('click', handleUrlLoad);
+            elements.randomMapBtn.addEventListener('click', handleRandomMap);
+            elements.sampleSelect.addEventListener('change', handleSampleSelect);
+            elements.mapPreview.addEventListener('error', handleImageError);
+
+            // Map type changes
+            elements.mapType.addEventListener('change', updateClassificationVisibility);
+
+            // Critique
+            elements.submitCritique.addEventListener('click', handleSubmitCritique);
+            elements.clearCritique.addEventListener('click', clearCritiqueForm);
+            elements.reviseCritique.addEventListener('click', handleReviseCritique);
+
+            // Teacher mode
+            elements.teacherModeBtn.addEventListener('click', () => {
+                if (state.teacherMode) {
+                    state.teacherMode = false;
+                    elements.teacherPanel.classList.add('hidden');
+                    elements.teacherModeBtn.textContent = 'Teacher Mode';
+                } else {
+                    showPinModal();
+                }
+            });
+            elements.cancelPin.addEventListener('click', hidePinModal);
+            elements.submitPin.addEventListener('click', handlePinSubmit);
+            elements.pinInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') handlePinSubmit();
+            });
+            elements.resetWeights.addEventListener('click', resetWeights);
+            elements.exportAttempts.addEventListener('click', exportAttempts);
+
+            // Rubric modal
+            elements.showRubricBtn.addEventListener('click', () => {
+                elements.rubricModal.classList.remove('hidden');
+                elements.closeRubric.focus();
+            });
+            elements.closeRubric.addEventListener('click', () => {
+                elements.rubricModal.classList.add('hidden');
+            });
+            elements.rubricModal.addEventListener('click', (e) => {
+                if (e.target === elements.rubricModal) {
+                    elements.rubricModal.classList.add('hidden');
+                }
+            });
+
+            // Accessibility
+            elements.toggleContrast.addEventListener('click', toggleHighContrast);
+
+            // Keyboard navigation for modals
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    if (!elements.pinModal.classList.contains('hidden')) {
+                        hidePinModal();
+                    }
+                    if (!elements.rubricModal.classList.contains('hidden')) {
+                        elements.rubricModal.classList.add('hidden');
+                    }
+                }
+            });
+        }
+
+        // =====================
+        // TAB SWITCHING
+        // =====================
+
+        function switchTab(tabName) {
+            elements.tabs.forEach(tab => {
+                tab.classList.toggle('active', tab.dataset.tab === tabName);
+                tab.setAttribute('aria-selected', tab.dataset.tab === tabName);
+            });
+            elements.tabContents.forEach(content => {
+                content.classList.toggle('active', content.id === `content-${tabName}`);
+            });
+        }
+
+        // =====================
+        // MAP LOADING
+        // =====================
+
+        function showMapError(message) {
+            elements.mapError.textContent = message;
+            elements.mapError.classList.remove('hidden');
+            elements.mapSuccess.classList.add('hidden');
+        }
+
+        function showMapSuccess(message) {
+            elements.mapSuccess.textContent = message;
+            elements.mapSuccess.classList.remove('hidden');
+            elements.mapError.classList.add('hidden');
+        }
+
+        function clearMapMessages() {
+            elements.mapError.classList.add('hidden');
+            elements.mapSuccess.classList.add('hidden');
+        }
+
+        function displayMap(src, source) {
+            clearMapMessages();
+            elements.mapPreview.src = src;
+            elements.mapPreview.classList.add('visible');
+            elements.mapPlaceholder.classList.add('hidden');
+            state.currentMap = src;
+            state.mapSource = source;
+        }
+
+        function handleFileUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const validTypes = ['image/png', 'image/jpeg', 'image/jpg'];
+            if (!validTypes.includes(file.type)) {
+                showMapError('Please upload a PNG, JPG, or JPEG image.');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                displayMap(event.target.result, 'upload');
+                showMapSuccess(`Loaded: ${file.name}`);
+            };
+            reader.onerror = () => {
+                showMapError('Error reading file. Please try again.');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleUrlLoad() {
+            const url = elements.urlInput.value.trim();
+            if (!url) {
+                showMapError('Please enter a URL.');
+                return;
+            }
+
+            try {
+                new URL(url);
+            } catch {
+                showMapError('Please enter a valid URL.');
+                return;
+            }
+
+            // Try to load the image
+            elements.mapPreview.onload = () => {
+                displayMap(url, 'url');
+                showMapSuccess('Image loaded successfully.');
+                elements.mapPreview.onload = null;
+            };
+
+            elements.mapPreview.onerror = () => {
+                handleImageError();
+                elements.mapPreview.onerror = null;
+            };
+
+            elements.mapPreview.src = url;
+            elements.mapPreview.classList.add('visible');
+            elements.mapPlaceholder.classList.add('hidden');
+        }
+
+        function handleRandomMap() {
+            const allMaps = [...ONLINE_MAPS, ...BUILTIN_MAPS];
+            const randomIndex = Math.floor(Math.random() * allMaps.length);
+            loadMapByIndex(randomIndex);
+        }
+
+        function handleSampleSelect(e) {
+            const index = parseInt(e.target.value);
+            if (!isNaN(index)) {
+                loadMapByIndex(index);
+            }
+        }
+
+        function loadMapByIndex(index) {
+            const allMaps = [...ONLINE_MAPS, ...BUILTIN_MAPS];
+            const map = allMaps[index];
+
+            if (index >= ONLINE_MAPS.length) {
+                // Built-in map (always works)
+                displayMap(map.url, 'builtin');
+                showMapSuccess(`Loaded built-in map: ${map.name}`);
+            } else {
+                // Online map - try to load, fallback if fails
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+
+                img.onload = () => {
+                    displayMap(map.url, 'sample');
+                    showMapSuccess(`Loaded: ${map.name}`);
+                };
+
+                img.onerror = () => {
+                    // Fallback to a random built-in map
+                    const fallbackIndex = Math.floor(Math.random() * BUILTIN_MAPS.length);
+                    const fallback = BUILTIN_MAPS[fallbackIndex];
+                    displayMap(fallback.url, 'builtin');
+                    showMapError(`Could not load online map (CORS/access issue). Loaded fallback: ${fallback.name}`);
+                };
+
+                img.src = map.url;
+            }
+        }
+
+        function handleImageError() {
+            // Fallback to built-in map
+            const fallbackIndex = Math.floor(Math.random() * BUILTIN_MAPS.length);
+            const fallback = BUILTIN_MAPS[fallbackIndex];
+            displayMap(fallback.url, 'builtin');
+            showMapError(`Image failed to load (possibly blocked by CORS or hotlink protection). Loaded fallback: ${fallback.name}`);
+        }
+
+        // =====================
+        // MAP PROPERTIES
+        // =====================
+
+        function updateClassificationVisibility() {
+            const mapType = elements.mapType.value;
+            const showClassification = mapType === 'choropleth';
+            elements.classificationRow.style.display = showClassification ? 'block' : 'none';
+            if (!showClassification) {
+                elements.classification.value = 'na';
+            }
+        }
+
+        function getMapProperties() {
+            return {
+                mapType: elements.mapType.value,
+                titlePresent: document.querySelector('input[name="titlePresent"]:checked')?.value || 'unknown',
+                titleText: elements.titleText.value.trim(),
+                legendPresent: document.querySelector('input[name="legendPresent"]:checked')?.value || 'unknown',
+                scalePresent: elements.scalePresent.value,
+                northArrow: document.querySelector('input[name="northArrow"]:checked')?.value || 'unknown',
+                classification: elements.classification.value,
+                colorScheme: elements.colorScheme.value,
+                colorblind: document.querySelector('input[name="colorblind"]:checked')?.value || 'unknown',
+                labelsClear: document.querySelector('input[name="labelsClear"]:checked')?.value || 'unknown',
+                labelNotes: elements.labelNotes.value.trim(),
+                sourcesPresent: document.querySelector('input[name="sourcesPresent"]:checked')?.value || 'unknown',
+                projectionKnown: document.querySelector('input[name="projectionKnown"]:checked')?.value || 'unknown',
+                biggestIssue: elements.biggestIssue.value
+            };
+        }
+
+        // =====================
+        // CRITIQUE ANALYSIS
+        // =====================
+
+        function analyzeCritique(critiqueText, properties) {
+            const critique = critiqueText.toLowerCase();
+            const results = {};
+
+            Object.keys(RUBRIC_CATEGORIES).forEach(key => {
+                const category = RUBRIC_CATEGORIES[key];
+                let score = 0;
+                let matchedKeywords = [];
+
+                // Check for keyword matches
+                category.keywords.forEach(keyword => {
+                    if (critique.includes(keyword.toLowerCase())) {
+                        score += 1;
+                        matchedKeywords.push(keyword);
+                    }
+                });
+
+                // Normalize score (max 3 points per category from keywords)
+                score = Math.min(score, 3);
+
+                // Check relevance based on map properties
+                let relevance = 1;
+                let applicable = true;
+
+                if (key === 'classification') {
+                    if (properties.mapType !== 'choropleth') {
+                        relevance = 0.3;
+                        applicable = false;
+                    }
+                }
+
+                if (key === 'projection') {
+                    // Projection is less critical for local/small-scale maps
+                    if (properties.mapType === 'reference') {
+                        relevance = 0.5;
+                    }
+                }
+
+                // Calculate weighted score
+                const weight = state.weights[key];
+                const maxPossible = weight;
+                const achieved = (score / 3) * weight * relevance;
+
+                results[key] = {
+                    name: category.name,
+                    score: achieved,
+                    maxScore: maxPossible * relevance,
+                    matchedKeywords,
+                    applicable,
+                    status: score >= 2 ? 'addressed' : score >= 1 ? 'partial' : 'missed'
+                };
+            });
+
+            // Adjust scores based on map properties agreement
+            if (properties.titlePresent === 'no' && results.title.matchedKeywords.length > 0) {
+                results.title.score *= 1.2; // Bonus for noting missing title
+            }
+
+            if (properties.legendPresent === 'no' && results.legend.matchedKeywords.length > 0) {
+                results.legend.score *= 1.2;
+            }
+
+            if (properties.colorblind === 'no' && critique.includes('colorblind')) {
+                results.color.score *= 1.3;
+            }
+
+            // Calculate total score
+            let totalAchieved = 0;
+            let totalPossible = 0;
+
+            Object.keys(results).forEach(key => {
+                totalAchieved += results[key].score;
+                totalPossible += results[key].maxScore;
+            });
+
+            const percentage = totalPossible > 0 ? Math.round((totalAchieved / totalPossible) * 100) : 0;
+
+            return {
+                categoryResults: results,
+                totalScore: percentage,
+                totalAchieved,
+                totalPossible
+            };
+        }
+
+        function generateFeedback(analysis, properties, critiqueText) {
+            const strengths = [];
+            const missed = [];
+            const suggestions = [];
+
+            Object.keys(analysis.categoryResults).forEach(key => {
+                const result = analysis.categoryResults[key];
+
+                if (!result.applicable) {
+                    result.status = 'na';
+                    return;
+                }
+
+                if (result.status === 'addressed') {
+                    strengths.push(`Good coverage of ${result.name.toLowerCase()}`);
+                } else if (result.status === 'partial') {
+                    strengths.push(`Partial mention of ${result.name.toLowerCase()}`);
+                    missed.push(`Could expand on ${result.name.toLowerCase()}`);
+                } else {
+                    missed.push(`Did not address ${result.name.toLowerCase()}`);
+                }
+            });
+
+            // Generate specific suggestions based on properties
+            if (properties.titlePresent === 'no') {
+                suggestions.push('The map lacks a title - recommend adding a clear, descriptive title that communicates the map\'s purpose.');
+            }
+
+            if (properties.legendPresent === 'no') {
+                suggestions.push('Add a legend to help readers decode symbols and colors.');
+            }
+
+            if (properties.scalePresent === 'none') {
+                suggestions.push('Include a scale bar to help users understand distances.');
+            }
+
+            if (properties.colorblind === 'no') {
+                suggestions.push('Consider using a colorblind-friendly palette or adding patterns to distinguish areas.');
+            }
+
+            if (properties.sourcesPresent === 'no') {
+                suggestions.push('Add data source and date information for credibility and context.');
+            }
+
+            if (properties.northArrow === 'no' && properties.mapType !== 'choropleth') {
+                suggestions.push('Consider adding a north arrow for orientation (especially if map is not oriented with north at top).');
+            }
+
+            // Suggestions based on biggest issue
+            const issueMessages = {
+                clutter: 'Reduce visual clutter by removing unnecessary elements and improving visual hierarchy.',
+                symbols: 'Simplify or clarify symbol choices to improve readability.',
+                colors: 'Revise color scheme for better distinction and accessibility.',
+                title: 'Strengthen the title to better communicate the map\'s purpose.',
+                context: 'Add contextual elements like an inset map or clearer geographic references.',
+                other: 'Review the map for general design improvements.'
+            };
+
+            if (properties.biggestIssue && issueMessages[properties.biggestIssue]) {
+                suggestions.push(issueMessages[properties.biggestIssue]);
+            }
+
+            // Score explanation
+            let explanation = '';
+            if (analysis.totalScore >= 80) {
+                explanation = 'Excellent critique! You addressed most major cartographic elements and demonstrated strong analytical skills.';
+            } else if (analysis.totalScore >= 60) {
+                explanation = 'Good critique with solid coverage of key elements. Consider expanding your analysis of the areas marked as missed.';
+            } else if (analysis.totalScore >= 40) {
+                explanation = 'Fair critique. You touched on some important points but missed several key cartographic elements. Review the rubric and try to address more categories.';
+            } else {
+                explanation = 'Your critique needs more depth. Try to systematically evaluate each rubric category and provide specific observations about the map\'s strengths and weaknesses.';
+            }
+
+            return { strengths, missed, suggestions, explanation };
+        }
+
+        // =====================
+        // SUBMIT & DISPLAY
+        // =====================
+
+        function handleSubmitCritique() {
+            const critiqueText = elements.critiqueText.value.trim();
+
+            if (!critiqueText) {
+                alert('Please write a critique before submitting.');
+                elements.critiqueText.focus();
+                return;
+            }
+
+            if (critiqueText.length < 50) {
+                alert('Your critique seems short. Try to provide more detailed analysis (at least a few sentences).');
+                return;
+            }
+
+            if (state.attempts.length >= MAX_ATTEMPTS) {
+                alert(`Maximum ${MAX_ATTEMPTS} attempts reached for this session.`);
+                return;
+            }
+
+            const properties = getMapProperties();
+            const analysis = analyzeCritique(critiqueText, properties);
+            const feedback = generateFeedback(analysis, properties, critiqueText);
+
+            // Create attempt record
+            const attempt = {
+                timestamp: new Date().toISOString(),
+                attemptNumber: state.attempts.length + 1,
+                mapSource: state.mapSource,
+                mapType: properties.mapType,
+                critiqueText,
+                properties,
+                analysis,
+                feedback,
+                totalScore: analysis.totalScore
+            };
+
+            state.attempts.push(attempt);
+
+            displayFeedback(attempt);
+            updateAttemptHistory();
+        }
+
+        function displayFeedback(attempt) {
+            elements.noFeedback.classList.add('hidden');
+            elements.feedbackContent.classList.remove('hidden');
+
+            // Score
+            elements.scoreNumber.textContent = attempt.totalScore;
+            elements.scoreExplanationText.textContent = attempt.feedback.explanation;
+
+            // Rubric assessment
+            elements.rubricAssessment.innerHTML = '';
+            Object.keys(attempt.analysis.categoryResults).forEach(key => {
+                const result = attempt.analysis.categoryResults[key];
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <span class="rubric-indicator ${result.status}" aria-label="${result.status}"></span>
+                    <span>${result.name}</span>
+                `;
+                elements.rubricAssessment.appendChild(li);
+            });
+
+            // Strengths
+            elements.strengthsList.innerHTML = '';
+            if (attempt.feedback.strengths.length > 0) {
+                attempt.feedback.strengths.forEach(s => {
+                    const li = document.createElement('li');
+                    li.textContent = s;
+                    elements.strengthsList.appendChild(li);
+                });
+                document.getElementById('strengthsSection').classList.remove('hidden');
+            } else {
+                document.getElementById('strengthsSection').classList.add('hidden');
+            }
+
+            // Missed
+            elements.missedList.innerHTML = '';
+            if (attempt.feedback.missed.length > 0) {
+                attempt.feedback.missed.forEach(m => {
+                    const li = document.createElement('li');
+                    li.textContent = m;
+                    elements.missedList.appendChild(li);
+                });
+                document.getElementById('missedSection').classList.remove('hidden');
+            } else {
+                document.getElementById('missedSection').classList.add('hidden');
+            }
+
+            // Suggestions
+            elements.suggestionsList.innerHTML = '';
+            if (attempt.feedback.suggestions.length > 0) {
+                attempt.feedback.suggestions.forEach(s => {
+                    const li = document.createElement('li');
+                    li.textContent = s;
+                    elements.suggestionsList.appendChild(li);
+                });
+                document.getElementById('suggestionsSection').classList.remove('hidden');
+            } else {
+                document.getElementById('suggestionsSection').classList.add('hidden');
+            }
+
+            // Category scores breakdown
+            elements.categoryScores.innerHTML = '';
+            Object.keys(attempt.analysis.categoryResults).forEach(key => {
+                const result = attempt.analysis.categoryResults[key];
+                if (!result.applicable) return;
+
+                const percentage = result.maxScore > 0 ? Math.round((result.score / result.maxScore) * 100) : 0;
+                const div = document.createElement('div');
+                div.className = 'category-score';
+                div.innerHTML = `
+                    <span class="cat-name">${result.name}</span>
+                    <span class="cat-score">${percentage}%</span>
+                `;
+
+                const bar = document.createElement('div');
+                bar.className = 'score-bar';
+                bar.innerHTML = `<div class="score-bar-fill" style="width: ${percentage}%"></div>`;
+
+                elements.categoryScores.appendChild(div);
+                elements.categoryScores.appendChild(bar);
+            });
+
+            // Scroll to feedback
+            elements.feedbackCard.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function updateAttemptHistory() {
+            if (state.attempts.length === 0) {
+                elements.attemptHistory.innerHTML = '<p style="color: var(--text-muted); font-size: 0.9rem;">No attempts yet.</p>';
+                return;
+            }
+
+            elements.attemptHistory.innerHTML = '';
+            state.attempts.forEach((attempt, index) => {
+                const div = document.createElement('div');
+                div.className = 'attempt-item';
+                div.tabIndex = 0;
+                div.setAttribute('role', 'button');
+                div.setAttribute('aria-label', `View attempt ${index + 1}`);
+
+                const time = new Date(attempt.timestamp).toLocaleTimeString();
+                div.innerHTML = `
+                    <div class="attempt-header">
+                        <span>Attempt ${index + 1} - ${time}</span>
+                        <span class="attempt-score">${attempt.totalScore}/100</span>
+                    </div>
+                    <div class="attempt-preview">${attempt.critiqueText.substring(0, 60)}...</div>
+                `;
+
+                div.addEventListener('click', () => displayFeedback(attempt));
+                div.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        displayFeedback(attempt);
+                    }
+                });
+
+                elements.attemptHistory.appendChild(div);
+            });
+        }
+
+        function handleReviseCritique() {
+            elements.critiqueText.focus();
+            elements.critiqueText.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function clearCritiqueForm() {
+            elements.critiqueText.value = '';
+            elements.mapPurpose.value = '';
+            elements.audience.value = '';
+        }
+
+        // =====================
+        // TEACHER MODE
+        // =====================
+
+        function showPinModal() {
+            elements.pinModal.classList.remove('hidden');
+            elements.pinInput.value = '';
+            elements.pinError.classList.add('hidden');
+            elements.pinInput.focus();
+        }
+
+        function hidePinModal() {
+            elements.pinModal.classList.add('hidden');
+        }
+
+        function handlePinSubmit() {
+            if (elements.pinInput.value === TEACHER_PIN) {
+                state.teacherMode = true;
+                elements.teacherPanel.classList.remove('hidden');
+                elements.teacherModeBtn.textContent = 'Exit Teacher Mode';
+                hidePinModal();
+            } else {
+                elements.pinError.classList.remove('hidden');
+                elements.pinInput.value = '';
+                elements.pinInput.focus();
+            }
+        }
+
+        function resetWeights() {
+            Object.keys(RUBRIC_CATEGORIES).forEach(key => {
+                state.weights[key] = RUBRIC_CATEGORIES[key].weight;
+                document.getElementById(`weight-${key}`).value = state.weights[key];
+                document.getElementById(`weight-val-${key}`).textContent = state.weights[key];
+            });
+        }
+
+        function exportAttempts() {
+            if (state.attempts.length === 0) {
+                alert('No attempts to export.');
+                return;
+            }
+
+            const exportData = {
+                exportedAt: new Date().toISOString(),
+                weights: state.weights,
+                attempts: state.attempts
+            };
+
+            const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `map-critique-export-${Date.now()}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // =====================
+        // ACCESSIBILITY
+        // =====================
+
+        function toggleHighContrast() {
+            state.highContrast = !state.highContrast;
+            document.body.classList.toggle('high-contrast', state.highContrast);
+            elements.toggleContrast.setAttribute('aria-pressed', state.highContrast);
+        }
+
+        // =====================
+        // START
+        // =====================
+
+        init();
+    })();
+    </script>
+</body>
+</html>
